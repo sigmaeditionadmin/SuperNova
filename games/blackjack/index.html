@@ -1,1 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack 21</title>
+    <link rel="stylesheet" href="blackjack.css">
+</head>
+<body>
+    <main class="blackjack">
+        <a class="back-link" href="../../index.html">← Back to SuperNova</a>
+        <h1>Blackjack 21</h1>
+    <section id="table" class="table" aria-label="Blackjack table">
+        <div id="dealer-score" class="score">
+            Dealer score: <span>0</span>
+        </div>
 
+        <div id="dealer" class="hand" aria-label="Dealer's cards"></div>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div id="player-score" class="score">
+            Your score: <span>0</span>
+        </div>
+
+        <div id="player" class="hand" aria-label="Your cards"></div>
+    </section>
+
+    <section id="panel" class="panel" aria-label="Game controls">
+        <p id="status" class="status" aria-live="polite">Press Deal to start game</p>
+
+        <div class="controls">
+            <button id="deal" class="blue" type="button">DEAL</button>
+            <button id="hit" class="green" type="button" disabled>HIT</button>
+            <button id="stand" class="red" type="button" disabled>STAND</button>
+        </div>
+    </section>
+
+    <p class="attribution">
+        BlackjackJS by Stayko Chalakov. Licensed under GPL-3.0-or-later.
+    </p>
+</main>
+
+<script src="blackjack.js"></script>
+<script>
+    BlackjackJS.init();
+</script>
+
+</body>
+</html>
