@@ -7,16 +7,13 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Intro Animation Overlay -->
     <div class="intro-overlay" id="introOverlay">
         <canvas id="supernovaCanvas"></canvas>
         <div class="intro-text">
             <h1 class="brand-name" id="brandName">SuperNova</h1>
         </div>
     </div>
-<!-- Main App -->
 <div class="app-container" id="appContainer">
-    <!-- Top Navigation Bar -->
     <nav class="navbar">
         <div class="logo">SuperNova</div>
         <div class="nav-links">
@@ -30,7 +27,6 @@
         </div>
     </nav>
 
-    <!-- Search Bar -->
     <div class="search-container">
         <form class="search-bar" id="searchForm">
             <input type="text" id="urlInput" placeholder="Search or enter a URL..." autocomplete="off">
@@ -38,81 +34,37 @@
         </form>
     </div>
 
-    <!-- Main Content Area -->
     <main class="main-content">
-        <!-- Home Page -->
         <section id="home" class="page active">
             <div class="welcome">
                 <h1>Welcome</h1>
                 <p>Use the search bar above to browse the web.</p>
             </div>
-            <div class="proxy-frame" id="proxyFrame">
-                <!-- Your proxy content goes here -->
-            </div>
+            <div class="proxy-frame" id="proxyFrame"></div>
         </section>
 
-        <!-- Games Page -->
         <section id="games" class="page">
             <h2>Games</h2>
-
             <div class="games-grid">
-                <article class="game-card blackjack-game" id="blackjackGame">
-                    <h3 class="blackjack-title">Blackjack 21</h3>
-
-                    <div class="blackjack-table">
-                        <div class="blackjack-score" id="blackjackDealerScore">
-                            Dealer score: <span>—</span>
-                        </div>
-                        <div class="blackjack-hand" id="blackjackDealer"></div>
-
-                        <div class="blackjack-divider"></div>
-
-                        <div class="blackjack-score" id="blackjackPlayerScore">
-                            Your score: <span>—</span>
-                        </div>
-                        <div class="blackjack-hand" id="blackjackPlayer"></div>
-                    </div>
-
-                    <div class="blackjack-controls">
-                        <p class="blackjack-status" id="blackjackStatus" aria-live="polite">
-                            Press Deal to start
-                        </p>
-                        <div class="blackjack-buttons">
-                            <button class="blackjack-button deal" id="blackjackDeal" type="button">Deal</button>
-                            <button class="blackjack-button hit" id="blackjackHit" type="button" disabled>Hit</button>
-                            <button class="blackjack-button stand" id="blackjackStand" type="button" disabled>Stand</button>
-                        </div>
-                    </div>
-
-                    <p class="blackjack-attribution">
-                        Blackjack game based on BlackjackJS by Stayko Chalakov.
-                        Licensed under GPL-3.0-or-later.
-                    </p>
+                <article class="game-card blackjack-launch-card">
+                    <h3>Blackjack 21</h3>
+                    <p>A classic game of Blackjack.</p>
+                    <a class="play-game-button" href="games/blackjack/index.html">Play Blackjack</a>
                 </article>
 
-                <div class="game-card" id="game2">
-                    <!-- Add another game here -->
-                </div>
-                <div class="game-card" id="game3">
-                    <!-- Add another game here -->
-                </div>
+                <div class="game-card" id="game2"></div>
+                <div class="game-card" id="game3"></div>
             </div>
         </section>
 
-        <!-- Apps Page -->
         <section id="apps" class="page">
             <h2>Apps</h2>
             <div class="apps-grid">
-                <div class="app-card">
-                    <!-- Your app content goes here -->
-                </div>
-                <div class="app-card">
-                    <!-- Your app content goes here -->
-                </div>
+                <div class="app-card"></div>
+                <div class="app-card"></div>
             </div>
         </section>
 
-        <!-- Settings Page -->
         <section id="settings" class="page">
             <h2>Settings</h2>
             <div class="settings-container">
