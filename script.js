@@ -1,14 +1,15 @@
 // ===== SUPERNOVA INTRO ANIMATION =====
 const canvas = document.getElementById('supernovaCanvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
-let particles = [];
-let shockwaves = [];
 let stars = [];
-let animationFrame = 0;
+let shells = [];
+let introStartedAt = 0;
 let introFinished = false;
-let explosionTriggered = false;
-let starGlow = 0;
-let lastTime = 0;
+let lastFrameTime = 0;
+let animationFrame = 0;
+const INTRO_BUILD_MS = 2600;
+const FLASH_MS = 500;
+const SHELL_LIFETIME_MS = 2600;
 function resizeCanvas() {
 if (!canvas || !ctx) return;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -18,148 +19,21 @@ canvas.style.width = `${window.innerWidth}px`;
 canvas.style.height = `${window.innerHeight}px`;
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-stars = Array.from({ length: 240 }, () => ({
+stars = Array.from({ length: 180 }, () => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
-    radius: Math.random() * 1.4 + 0.2,
-    opacity: Math.random() * 0.7 + 0.2,
-    twinkleSpeed: Math.random() * 1.5 + 0.3,
-    phase: Math.random() * Math.PI * 2
+    radius: Math.random() * 1.1 + 0.15,
+    alpha: Math.random() * 0.55 + 0.15,
+    phase: Math.random() * Math.PI * 2,
+    speed: Math.random() * 1.2 + 0.3
 }));
-
-}
-const explosionColors = [
-'#fff7d6', '#ffd27a', '#ff9b50', '#ff6138',
-'#db3158', '#9d4edd', '#4cc9f0'
-];
-class Particle {
-constructor(x, y, angle, speed, size, color, life, kind = 'debris') {
-this.x = x;
-this.y = y;
-this.vx = Math.cos(angle) * speed;
-this.vy = Math.sin(angle) * speed;
-this.size = size;
-this.color = color;
-this.life = life;
-this.maxLife = life;
-this.kind = kind;
-this.rotation = Math.random() * Math.PI * 2;
-}
-update(dt) {
-    const step = dt / 16.67;
-    this.x += this.vx * step;
-    this.y += this.vy * step;
-
-    const drag = Math.pow(this.kind === 'plasma' ? 0.992 : 0.997, step);
-    this.vx *= drag;
-    this.vy *= drag;
-    this.rotation += 0.01 * step;
-    this.life -= dt / (this.maxLife * 1000);
-}
-
-draw() {
-    const fade = Math.max(0, Math.min(1, this.life));
-    const radius = Math.max(0.1, this.size * (0.35 + fade * 0.65));
-
-    ctx.save();
-    ctx.globalAlpha = fade;
-    ctx.fillStyle = this.color;
-    ctx.shadowColor = this.color;
-    ctx.shadowBlur = this.kind === 'plasma' ? 22 : 10;
-
-    if (this.kind === 'plasma') {
-        ctx.translate(this.x, this.y);
-        ctx.rotate(this.rotation);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, radius * 2.4, radius * 0.65, 0, 0, Math.PI * 2);
-        ctx.fill();
-    } else {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    ctx.restore();
-}
-
-}
-class Shockwave {
-constructor(x, y, delay = 0, color = '255, 195, 120') {
-this.x = x;
-this.y = y;
-this.radius = 0;
-this.delay = delay;
-this.speed = 2.5;
-this.maxRadius = Math.max(window.innerWidth, window.innerHeight) * 0.78;
-this.color = color;
-this.done = false;
-}
-update(dt) {
-    if (this.delay > 0) {
-        this.delay -= dt;
-        return;
-    }
-
-    this.radius += this.speed * (dt / 16.67);
-    if (this.radius >= this.maxRadius) this.done = true;
-}
-
-draw() {
-    if (this.delay > 0 || this.done) return;
-
-    const fade = Math.max(0, 1 - this.radius / this.maxRadius);
-    ctx.save();
-    ctx.globalAlpha = fade * 0.65;
-    ctx.strokeStyle = `rgba(${this.color}, ${fade})`;
-    ctx.lineWidth = Math.max(0.5, 5 * fade);
-    ctx.shadowColor = `rgb(${this.color})`;
-    ctx.shadowBlur = 24;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-}
-
-}
-function createExplosion(x, y) {
-for (let i = 0; i < 520; i++) {
-const angle = Math.random() * Math.PI * 2;
-const speed = 0.7 + Math.pow(Math.random(), 0.55) * 7.5;
-const color = explosionColors[
-Math.floor(Math.random() * explosionColors.length)
-];
-const size = Math.random() * 2.6 + 0.7;
-    particles.push(new Particle(
-        x, y, angle, speed, size, color,
-        1.8 + Math.random() * 2.7,
-        'debris'
-    ));
-}
-
-for (let i = 0; i < 100; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 1.5 + Math.random() * 5;
-    const color = Math.random() > 0.35 ? '#fff3cf' : '#ffae65';
-
-    particles.push(new Particle(
-        x, y, angle, speed, Math.random() * 3 + 1.5,
-        color, 0.9 + Math.random() * 0.8, 'plasma'
-    ));
-}
-
-shockwaves.push(
-    new Shockwave(x, y, 0, '255, 242, 210'),
-    new Shockwave(x, y, 180, '255, 154, 87'),
-    new Shockwave(x, y, 420, '255, 89, 77')
-);
 
 }
 function drawStarfield(time) {
 for (const star of stars) {
-const twinkle =
-0.72 + Math.sin(time * 0.001 * star.twinkleSpeed + star.phase) * 0.28;
-    ctx.globalAlpha = star.opacity * twinkle;
-    ctx.fillStyle = '#dce8ff';
+const twinkle = 0.82 + Math.sin(time * 0.001 * star.speed + star.phase) * 0.18;
+    ctx.globalAlpha = star.alpha * twinkle;
+    ctx.fillStyle = '#d9e3ff';
     ctx.beginPath();
     ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -168,70 +42,122 @@ const twinkle =
 ctx.globalAlpha = 1;
 
 }
-function drawCore(x, y, intensity) {
-const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.045;
-const glowRadius = 45 + intensity * 65;
-const glow = ctx.createRadialGradient(x, y, 0, x, y, glowRadius);
-glow.addColorStop(0, `rgba(255,255,255,${Math.min(1, intensity)})`);
-glow.addColorStop(0.12, `rgba(255,244,205,${Math.min(0.9, intensity * 0.8)})`);
-glow.addColorStop(0.35, `rgba(255,156,76,${Math.min(0.55, intensity * 0.5)})`);
-glow.addColorStop(0.7, `rgba(232,65,58,${Math.min(0.2, intensity * 0.2)})`);
-glow.addColorStop(1, 'rgba(80,20,60,0)');
+function drawGlow(x, y, radius, stops) {
+const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+for (const [position, color] of stops) {
+    gradient.addColorStop(position, color);
+}
 
-ctx.save();
-ctx.fillStyle = glow;
+ctx.fillStyle = gradient;
 ctx.beginPath();
-ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+ctx.arc(x, y, radius, 0, Math.PI * 2);
 ctx.fill();
 
-ctx.fillStyle = '#ffffff';
-ctx.shadowColor = '#fff2c2';
-ctx.shadowBlur = 45 + intensity * 40;
+}
+function drawCore(x, y, progress, time) {
+const pulse = 1 + Math.sin(time * 0.008) * 0.035;
+const glowRadius = 45 + progress * 100;
+drawGlow(x, y, glowRadius, [
+    [0, `rgba(255,255,255,${0.75 + progress * 0.25})`],
+    [0.08, `rgba(255,245,210,${0.7 + progress * 0.2})`],
+    [0.28, `rgba(255,171,83,${0.34 + progress * 0.2})`],
+    [0.62, `rgba(241,76,58,${0.12 + progress * 0.08})`],
+    [1, 'rgba(80,20,45,0)']
+]);
+
+ctx.save();
+ctx.fillStyle = '#fffdf5';
+ctx.shadowColor = '#ffe5a7';
+ctx.shadowBlur = 28 + progress * 42;
 ctx.beginPath();
-ctx.arc(x, y, (3 + intensity * 3) * pulse, 0, Math.PI * 2);
+ctx.arc(x, y, (3 + progress * 4) * pulse, 0, Math.PI * 2);
 ctx.fill();
 ctx.restore();
 
 }
+function drawShell(x, y, radius, width, color, alpha, wobble, time) {
+ctx.save();
+ctx.globalAlpha = alpha;
+ctx.lineWidth = width;
+ctx.strokeStyle = color;
+ctx.shadowColor = color;
+ctx.shadowBlur = width * 3;
+// Slight irregularity keeps the expanding shell from looking like a perfect ring.
+ctx.beginPath();
+const points = 120;
+
+for (let i = 0; i <= points; i++) {
+    const angle = (i / points) * Math.PI * 2;
+    const ripple =
+        Math.sin(angle * 5 + time * 0.0012) * wobble +
+        Math.sin(angle * 9 - time * 0.0008) * wobble * 0.35;
+    const r = Math.max(0, radius + ripple);
+    const px = x + Math.cos(angle) * r;
+    const py = y + Math.sin(angle) * r;
+
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+}
+
+ctx.closePath();
+ctx.stroke();
+ctx.restore();
+
+}
+function drawExplosion(x, y, elapsed, time) {
+const progress = Math.min(1, elapsed / SHELL_LIFETIME_MS);
+const eased = 1 - Math.pow(1 - progress, 2);
+const maxRadius = Math.max(window.innerWidth, window.innerHeight) * 0.72;
+const radius = eased * maxRadius;
+const fade = Math.pow(1 - progress, 1.4);
+// A soft, broad halo gives the explosion volume without scattered particles.
+drawGlow(x, y, Math.max(1, radius * 1.15), [
+    [0, `rgba(255,245,220,${0.08 * fade})`],
+    [0.18, `rgba(255,160,82,${0.11 * fade})`],
+    [0.52, `rgba(231,66,77,${0.055 * fade})`],
+    [1, 'rgba(90,25,90,0)']
+]);
+
+drawShell(x, y, radius, 12 * fade + 1, '#fff0c4', 0.7 * fade, 4, time);
+drawShell(x, y, radius * 0.86, 24 * fade + 2, '#ff9b59', 0.32 * fade, 7, time + 300);
+drawShell(x, y, radius * 0.69, 32 * fade + 2, '#e44b67', 0.18 * fade, 10, time + 600);
+
+const flashProgress = Math.min(1, elapsed / FLASH_MS);
+const flashAlpha = Math.pow(1 - flashProgress, 2);
+
+if (flashAlpha > 0) {
+    drawGlow(x, y, 90 + flashProgress * 220, [
+        [0, `rgba(255,255,255,${0.95 * flashAlpha})`],
+        [0.08, `rgba(255,244,215,${0.72 * flashAlpha})`],
+        [0.32, `rgba(255,162,86,${0.28 * flashAlpha})`],
+        [1, 'rgba(255,70,50,0)']
+    ]);
+}
+
+return progress >= 1;
+
+}
 function animateIntro(time = 0) {
 if (!canvas || !ctx || introFinished) return;
-const dt = lastTime ? Math.min(time - lastTime, 40) : 16.67;
-lastTime = time;
-
+lastFrameTime = time;
 const width = window.innerWidth;
 const height = window.innerHeight;
-const centerX = width / 2;
-const centerY = height / 2;
+const x = width / 2;
+const y = height / 2;
+const elapsed = time - introStartedAt;
 
 ctx.clearRect(0, 0, width, height);
 ctx.fillStyle = '#02030a';
 ctx.fillRect(0, 0, width, height);
-
 drawStarfield(time);
 
-if (!explosionTriggered) {
-    starGlow += dt * 0.00072;
-    drawCore(centerX, centerY, Math.min(starGlow, 1.8));
-
-    if (starGlow >= 1.8) {
-        explosionTriggered = true;
-        createExplosion(centerX, centerY);
-    }
+if (elapsed < INTRO_BUILD_MS) {
+    const buildProgress = Math.min(1, elapsed / INTRO_BUILD_MS);
+    drawCore(x, y, buildProgress, time);
 } else {
-    for (const particle of particles) {
-        particle.update(dt);
-        particle.draw();
-    }
+    const explosionElapsed = elapsed - INTRO_BUILD_MS;
 
-    for (const wave of shockwaves) {
-        wave.update(dt);
-        wave.draw();
-    }
-
-    particles = particles.filter(p => p.life > 0);
-    shockwaves = shockwaves.filter(w => !w.done);
-
-    if (particles.length === 0 && shockwaves.length === 0) {
+    if (drawExplosion(x, y, explosionElapsed, time)) {
         introFinished = true;
         const overlay = document.getElementById('introOverlay');
         if (overlay) overlay.style.display = 'none';
@@ -245,7 +171,13 @@ animationFrame = requestAnimationFrame(animateIntro);
 function startIntro() {
 if (!canvas || !ctx) return;
 cancelAnimationFrame(animationFrame);
-setTimeout(() => requestAnimationFrame(animateIntro), 500);
+resizeCanvas();
+
+setTimeout(() => {
+    if (introFinished) return;
+    introStartedAt = performance.now();
+    requestAnimationFrame(animateIntro);
+}, 500);
 
 }
 resizeCanvas();
