@@ -2,10 +2,8 @@
 const canvas = document.getElementById('supernovaCanvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
 let stars = [];
-let shells = [];
 let introStartedAt = 0;
 let introFinished = false;
-let lastFrameTime = 0;
 let animationFrame = 0;
 const INTRO_BUILD_MS = 2600;
 const FLASH_MS = 500;
@@ -31,7 +29,8 @@ stars = Array.from({ length: 180 }, () => ({
 }
 function drawStarfield(time) {
 for (const star of stars) {
-const twinkle = 0.82 + Math.sin(time * 0.001 * star.speed + star.phase) * 0.18;
+const twinkle =
+0.82 + Math.sin(time * 0.001 * star.speed + star.phase) * 0.18;
     ctx.globalAlpha = star.alpha * twinkle;
     ctx.fillStyle = '#d9e3ff';
     ctx.beginPath();
@@ -82,7 +81,6 @@ ctx.lineWidth = width;
 ctx.strokeStyle = color;
 ctx.shadowColor = color;
 ctx.shadowBlur = width * 3;
-// Slight irregularity keeps the expanding shell from looking like a perfect ring.
 ctx.beginPath();
 const points = 120;
 
@@ -91,9 +89,9 @@ for (let i = 0; i <= points; i++) {
     const ripple =
         Math.sin(angle * 5 + time * 0.0012) * wobble +
         Math.sin(angle * 9 - time * 0.0008) * wobble * 0.35;
-    const r = Math.max(0, radius + ripple);
-    const px = x + Math.cos(angle) * r;
-    const py = y + Math.sin(angle) * r;
+    const currentRadius = Math.max(0, radius + ripple);
+    const px = x + Math.cos(angle) * currentRadius;
+    const py = y + Math.sin(angle) * currentRadius;
 
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
@@ -110,7 +108,6 @@ const eased = 1 - Math.pow(1 - progress, 2);
 const maxRadius = Math.max(window.innerWidth, window.innerHeight) * 0.72;
 const radius = eased * maxRadius;
 const fade = Math.pow(1 - progress, 1.4);
-// A soft, broad halo gives the explosion volume without scattered particles.
 drawGlow(x, y, Math.max(1, radius * 1.15), [
     [0, `rgba(255,245,220,${0.08 * fade})`],
     [0.18, `rgba(255,160,82,${0.11 * fade})`],
@@ -139,11 +136,10 @@ return progress >= 1;
 }
 function animateIntro(time = 0) {
 if (!canvas || !ctx || introFinished) return;
-lastFrameTime = time;
 const width = window.innerWidth;
 const height = window.innerHeight;
-const x = width / 2;
-const y = height / 2;
+const centerX = width / 2;
+const centerY = height / 2;
 const elapsed = time - introStartedAt;
 
 ctx.clearRect(0, 0, width, height);
@@ -152,15 +148,17 @@ ctx.fillRect(0, 0, width, height);
 drawStarfield(time);
 
 if (elapsed < INTRO_BUILD_MS) {
-    const buildProgress = Math.min(1, elapsed / INTRO_BUILD_MS);
-    drawCore(x, y, buildProgress, time);
+    const progress = Math.min(1, elapsed / INTRO_BUILD_MS);
+    drawCore(centerX, centerY, progress, time);
 } else {
     const explosionElapsed = elapsed - INTRO_BUILD_MS;
 
-    if (drawExplosion(x, y, explosionElapsed, time)) {
+    if (drawExplosion(centerX, centerY, explosionElapsed, time)) {
         introFinished = true;
+
         const overlay = document.getElementById('introOverlay');
         if (overlay) overlay.style.display = 'none';
+
         return;
     }
 }
