@@ -1,1 +1,331 @@
+/*
+BlackjackJS visual refresh
+Keeps the original HTML IDs and JavaScript card classes.
+Original game by Stayko Chalakov; GPL-3.0-or-later.
+*/
+:root {
+color-scheme: dark;
+--text: #f5f2e9;
+--muted: #a9b5ad;
+--gold: #e8c77a;
+--felt: #0c513f;
+--felt-dark: #073a30;
+--panel: #111a17;
+}
 
+{
+box-sizing: border-box;
+}
+
+html {
+min-height: 100%;
+background: #09120f;
+}
+body {
+min-height: 100vh;
+margin: 0;
+padding: 32px 18px 150px;
+color: var(--text);
+font-family: "Arbutus Slab", Georgia, serif;
+background:
+radial-gradient(ellipse at 50% 0%, rgba(52, 107, 89, 0.24), transparent 55%),
+#09120f;
+}
+#table {
+position: relative;
+isolation: isolate;
+width: min(900px, 100%);
+min-height: 570px;
+margin: 0 auto;
+padding: 28px clamp(18px, 5vw, 52px);
+overflow: hidden;
+border: 1px solid rgba(232, 199, 122, 0.28);
+border-radius: 24px;
+background:
+radial-gradient(ellipse at 50% 45%, rgba(41, 126, 91, 0.46), transparent 62%),
+linear-gradient(145deg, var(--felt), var(--felt-dark));
+box-shadow:
+inset 0 0 0 8px rgba(4, 33, 27, 0.32),
+inset 0 0 55px rgba(0, 0, 0, 0.24),
+0 24px 70px rgba(0, 0, 0, 0.32);
+}
+#table::before {
+content: "";
+position: absolute;
+z-index: -1;
+inset: 12px;
+border: 1px solid rgba(232, 199, 122, 0.16);
+border-radius: 17px;
+pointer-events: none;
+}
+#table::after {
+content: "";
+position: absolute;
+z-index: -1;
+width: 320px;
+height: 320px;
+top: 50%;
+left: 50%;
+border-radius: 50%;
+background: rgba(91, 171, 120, 0.12);
+filter: blur(55px);
+transform: translate(-50%, -50%);
+}
+#deck {
+top: 48px;
+left: 24px;
+z-index: 2;
+position: absolute;
+width: 92px;
+height: 132px;
+padding: 4px;
+display: block;
+border: 1px solid rgba(18, 24, 21, 0.15);
+border-radius: 9px;
+background: #f5f2e9;
+box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+.back {
+width: 100%;
+height: 100%;
+margin: 0;
+border: 2px solid rgba(255, 255, 255, 0.82);
+border-radius: 6px;
+background-color: #244e9b;
+background-image:
+repeating-linear-gradient(
+45deg,
+transparent 0,
+transparent 7px,
+rgba(255, 255, 255, 0.22) 7px,
+rgba(255, 255, 255, 0.22) 9px
+);
+}
+.score {
+position: relative;
+z-index: 3;
+display: flex;
+align-items: center;
+justify-content: space-between;
+min-height: 30px;
+color: rgba(245, 242, 233, 0.82);
+font-family: "Arbutus Slab", Georgia, serif;
+font-size: 15px;
+text-align: left;
+text-shadow: 1px 1px 2px rgba(10, 10, 10, 0.7);
+}
+#dealer-score {
+padding-left: 112px;
+}
+.score span {
+color: var(--gold);
+font-size: 18px;
+}
+.container {
+position: relative;
+z-index: 1;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-wrap: wrap;
+width: 100%;
+height: 185px;
+padding: 10px 0;
+}
+#dealer {
+box-sizing: border-box;
+padding-left: 112px;
+}
+.card {
+position: relative;
+display: flex;
+flex: 0 0 auto;
+width: 92px;
+height: 132px;
+margin: 5px;
+padding: 4px;
+border: 1px solid rgba(18, 24, 21, 0.12);
+border-radius: 9px;
+background: linear-gradient(145deg, #fffef9, #e9e7dc);
+box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+font-family: "Arbutus Slab", Georgia, serif;
+font-size: 22px;
+font-weight: bold;
+animation: cardDeal 0.28s ease-out both;
+}
+.diamonds,
+.hearts {
+color: #c94748;
+}
+.spades,
+.clubs {
+color: #252a2a;
+}
+.rank {
+position: absolute;
+width: 28px;
+height: 24px;
+font-size: 16px;
+line-height: 1;
+}
+.top {
+top: 8px;
+left: 8px;
+}
+.bottom {
+right: 8px;
+bottom: 8px;
+text-align: right;
+transform: rotate(180deg);
+}
+.suit {
+margin: auto;
+font-size: 48px;
+line-height: 1;
+}
+.border-line {
+display: flex;
+align-items: center;
+gap: 12px;
+margin: 8px 0;
+border: 0;
+color: rgba(232, 199, 122, 0.55);
+opacity: 1;
+}
+.border-line::before,
+.border-line::after {
+content: "";
+flex: 1;
+border-top: 1px solid rgba(232, 199, 122, 0.25);
+}
+#panel {
+position: fixed;
+z-index: 5;
+right: 0;
+bottom: 0;
+left: 0;
+padding: 16px 18px 20px;
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+background: rgba(12, 19, 16, 0.96);
+box-shadow: 0 -12px 35px rgba(0, 0, 0, 0.25);
+text-align: center;
+backdrop-filter: blur(12px);
+}
+#status {
+position: relative;
+min-height: 25px;
+margin-bottom: 12px;
+color: var(--gold);
+font-family: "Arbutus Slab", Georgia, serif;
+font-size: 16px;
+text-shadow: none;
+}
+button {
+position: relative;
+display: inline-block;
+min-width: 100px;
+margin: 4px 6px;
+padding: 12px 20px;
+border: 1px solid rgba(255, 255, 255, 0.13);
+border-radius: 9px;
+color: #fff;
+font-family: "Arbutus Slab", Georgia, serif;
+font-size: 15px;
+font-weight: bold;
+text-shadow: none;
+cursor: pointer;
+transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+}
+button:hover:not(:disabled) {
+filter: brightness(1.12);
+transform: translateY(-2px);
+}
+button:active:not(:disabled) {
+transform: translateY(0);
+}
+.blue {
+background: linear-gradient(135deg, #c49a48, #8e6d2e);
+box-shadow: 0 4px 0 #654b20;
+}
+.green {
+background: linear-gradient(135deg, #278968, #17634e);
+box-shadow: 0 4px 0 #104b3b;
+}
+.red {
+background: linear-gradient(135deg, #b85b52, #813c3d);
+box-shadow: 0 4px 0 #5c292d;
+}
+button:disabled,
+button:disabled:hover,
+button:disabled:active {
+background: #59645d;
+box-shadow: none;
+opacity: 0.52;
+cursor: not-allowed;
+transform: none;
+}
+@keyframes cardDeal {
+from {
+opacity: 0;
+transform: translateY(8px) rotate(-2deg);
+}
+to {
+opacity: 1;
+transform: translateY(0) rotate(0);
+}
+}
+@media (max-width: 600px) {
+body {
+padding: 18px 10px 150px;
+}
+#table {
+min-height: 500px;
+padding: 22px 12px;
+border-radius: 18px;
+}
+#deck {
+top: 42px;
+left: 18px;
+width: 66px;
+height: 96px;
+}
+#dealer-score {
+padding-left: 76px;
+}
+#dealer {
+padding-left: 76px;
+}
+.container {
+height: 155px;
+}
+.card {
+width: 66px;
+height: 96px;
+margin: 3px;
+}
+.rank {
+font-size: 13px;
+}
+.suit {
+font-size: 36px;
+}
+#panel {
+padding: 12px 8px 16px;
+}
+button {
+min-width: 82px;
+margin: 4px 3px;
+padding: 11px 13px;
+font-size: 13px;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+*,
+*::before,
+*::after {
+animation-duration: 0.01ms !important;
+animation-iteration-count: 1 !important;
+scroll-behavior: auto !important;
+transition-duration: 0.01ms !important;
+}
+}
