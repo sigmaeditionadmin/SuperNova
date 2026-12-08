@@ -521,3 +521,8 @@ transition-duration: 0.01ms !important;
 #home .welcome {
 display: none;
 }
+body:has(#games.active) .search-container,
+body:has(#apps.active) .search-container,
+body:has(#settings.active) .search-container {
+display: none;
+}
