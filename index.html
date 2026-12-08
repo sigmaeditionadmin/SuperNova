@@ -7,29 +7,44 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Intro animation -->
     <div class="intro-overlay" id="introOverlay">
         <canvas id="supernovaCanvas"></canvas>
         <div class="intro-text">
             <h1 class="brand-name" id="brandName">SuperNova</h1>
         </div>
     </div>
+<!-- Main app -->
 <div class="app-container" id="appContainer">
     <nav class="navbar">
         <div class="logo">SuperNova</div>
+
         <div class="nav-links">
             <a href="#" class="nav-link active" data-page="home">Home</a>
             <a href="#" class="nav-link" data-page="games">Games</a>
             <a href="#" class="nav-link" data-page="apps">Apps</a>
             <a href="#" class="nav-link" data-page="settings">Settings</a>
         </div>
+
         <div class="nav-actions">
-            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">🌙</button>
+            <button
+                class="theme-toggle"
+                id="themeToggle"
+                type="button"
+                aria-label="Switch to light mode"
+            >🌙</button>
         </div>
     </nav>
 
+    <!-- Search bar: visible on Home only via CSS -->
     <div class="search-container">
         <form class="search-bar" id="searchForm">
-            <input type="text" id="urlInput" placeholder="Search or enter a URL..." autocomplete="off">
+            <input
+                type="text"
+                id="urlInput"
+                placeholder="Search or enter a URL..."
+                autocomplete="off"
+            >
             <button type="submit" class="search-btn">Go</button>
         </form>
     </div>
@@ -49,7 +64,9 @@
                 <article class="game-card blackjack-launch-card">
                     <h3>Blackjack 21</h3>
                     <p>A classic game of Blackjack.</p>
-                    <a class="play-game-button" href="games/blackjack/index.html">Play Blackjack</a>
+                    <a class="play-game-button" href="games/blackjack/index.html">
+                        Play Blackjack
+                    </a>
                 </article>
 
                 <div class="game-card" id="game2"></div>
@@ -69,7 +86,10 @@
             <h2>Settings</h2>
             <div class="settings-container">
                 <div class="setting-item">
-                    <label for="themeSelect">Theme</label>
+                    <div>
+                        <label for="themeSelect">Appearance</label>
+                        <p>Choose the app’s color theme.</p>
+                    </div>
                     <select id="themeSelect">
                         <option value="dark">Dark</option>
                         <option value="light">Light</option>
