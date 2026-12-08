@@ -5,12 +5,32 @@ padding: 0;
 box-sizing: border-box;
 }
 
+:root {
+color-scheme: dark;
+--page-bg: #0a0a1a;
+--text-color: #ffffff;
+--muted-color: #c3c4d2;
+--panel-bg: rgba(15, 15, 30, 0.95);
+--surface-bg: rgba(255, 255, 255, 0.06);
+--border-color: rgba(255, 255, 255, 0.12);
+}
 body {
 min-height: 100vh;
-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-background: #0a0a1a;
-color: #fff;
+font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+background: var(--page-bg);
+color: var(--text-color);
 overflow-x: hidden;
+transition: background-color 0.25s ease, color 0.25s ease;
+}
+/* Light theme */
+body.light-theme {
+color-scheme: light;
+--page-bg: #f3f5fa;
+--text-color: #171725;
+--muted-color: #505568;
+--panel-bg: rgba(255, 255, 255, 0.94);
+--surface-bg: rgba(20, 25, 45, 0.06);
+--border-color: rgba(20, 25, 45, 0.14);
 }
 /* ===== INTRO ===== */
 .intro-overlay {
@@ -70,9 +90,9 @@ justify-content: space-between;
 align-items: center;
 gap: 20px;
 padding: 15px 30px;
-background: rgba(15, 15, 30, 0.95);
+background: var(--panel-bg);
 backdrop-filter: blur(10px);
-border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+border-bottom: 1px solid var(--border-color);
 }
 .logo {
 font-size: 1.5rem;
@@ -96,25 +116,28 @@ border-radius: 8px;
 transition: color 0.3s ease, background 0.3s ease;
 font-weight: 500;
 }
+.light-theme .nav-link {
+color: #5b5d6b;
+}
 .nav-link:hover {
-color: #fff;
-background: rgba(255, 255, 255, 0.1);
+color: var(--text-color);
+background: var(--surface-bg);
 }
 .nav-link.active {
 color: #ff8a50;
 background: rgba(255, 107, 53, 0.15);
 }
 .theme-toggle {
-background: rgba(255, 255, 255, 0.1);
-border: 0;
-color: #fff;
+background: var(--surface-bg);
+border: 1px solid var(--border-color);
+color: var(--text-color);
 font-size: 1.2rem;
 padding: 8px 12px;
 border-radius: 8px;
 cursor: pointer;
 }
 .theme-toggle:hover {
-background: rgba(255, 255, 255, 0.2);
+filter: brightness(1.12);
 }
 /* ===== SEARCH ===== */
 .search-container {
@@ -124,13 +147,18 @@ display: flex;
 justify-content: center;
 padding: 30px;
 }
+body:has(#games.active) .search-container,
+body:has(#apps.active) .search-container,
+body:has(#settings.active) .search-container {
+display: none;
+}
 .search-bar {
 display: flex;
 width: 100%;
 max-width: 700px;
 overflow: hidden;
-background: rgba(255, 255, 255, 0.05);
-border: 1px solid rgba(255, 255, 255, 0.1);
+background: var(--surface-bg);
+border: 1px solid var(--border-color);
 border-radius: 12px;
 transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
@@ -145,11 +173,14 @@ padding: 15px 18px;
 background: transparent;
 border: 0;
 outline: 0;
-color: #fff;
+color: var(--text-color);
 font-size: 1rem;
 }
 #urlInput::placeholder {
 color: #999;
+}
+.light-theme #urlInput::placeholder {
+color: #6b6d79;
 }
 #searchForm button {
 padding: 0 24px;
@@ -181,16 +212,7 @@ margin-bottom: 20px;
 font-size: 1.8rem;
 }
 .welcome {
-position: relative;
-z-index: 1;
-padding: 30px 0;
-}
-.welcome h1 {
-margin-bottom: 10px;
-font-size: clamp(2rem, 5vw, 3.5rem);
-}
-.welcome p {
-color: #c3c4d2;
+display: none;
 }
 .proxy-frame {
 position: relative;
@@ -232,12 +254,22 @@ radial-gradient(circle at 76% 38%, #fff 0 1px, transparent 1.8px),
 radial-gradient(circle at 37% 9%, #fff 0 1px, transparent 1.8px);
 background-size: 220px 190px, 260px 230px, 200px 210px, 240px 180px;
 }
-#home .welcome,
 #home .proxy-frame {
 position: relative;
 z-index: 1;
 }
-/* ===== GAMES GRID ===== */
+/* Light theme home background */
+body.light-theme .page#home {
+background-color: #e8ebf5;
+background-image:
+radial-gradient(circle at 8% 18%, rgba(60,70,100,.55) 0 1px, transparent 1.8px),
+radial-gradient(circle at 22% 72%, rgba(60,70,100,.4) 0 1px, transparent 1.8px),
+radial-gradient(circle at 41% 32%, rgba(60,70,100,.5) 0 1px, transparent 1.8px),
+radial-gradient(circle at 67% 16%, rgba(60,70,100,.45) 0 1px, transparent 1.8px),
+radial-gradient(circle at 84% 58%, rgba(60,70,100,.5) 0 1px, transparent 1.8px),
+radial-gradient(ellipse at 50% 45%, rgba(120,100,180,.12), transparent 62%);
+}
+/* ===== GAMES AND APPS GRID ===== */
 .games-grid,
 .apps-grid {
 display: grid;
@@ -319,7 +351,7 @@ transform: translateY(-2px);
 outline: 3px solid #d5a94f;
 outline-offset: 4px;
 }
-/* ===== BLACKJACK GAME CARD STYLES ===== */
+/* ===== BLACKJACK EMBEDDED GAME STYLES, IF USED ===== */
 .blackjack-game {
 grid-column: 1 / -1;
 width: 100%;
@@ -452,15 +484,23 @@ justify-content: space-between;
 align-items: center;
 gap: 16px;
 padding: 14px;
-background: rgba(255, 255, 255, 0.06);
-border: 1px solid rgba(255, 255, 255, 0.1);
+background: var(--surface-bg);
+border: 1px solid var(--border-color);
 border-radius: 10px;
+}
+.setting-item p {
+margin-top: 5px;
+color: var(--muted-color);
+font-size: 0.9rem;
 }
 .setting-item select {
 padding: 8px 10px;
+border: 1px solid var(--border-color);
 border-radius: 6px;
+background: var(--page-bg);
+color: var(--text-color);
 }
-/* ===== RESPONSIVE & MOTION ACCESSIBILITY ===== */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 700px) {
 .navbar {
 flex-wrap: wrap;
@@ -517,12 +557,4 @@ animation-duration: 0.01ms !important;
 animation-iteration-count: 1 !important;
 transition-duration: 0.01ms !important;
 }
-}
-#home .welcome {
-display: none;
-}
-body:has(#games.active) .search-container,
-body:has(#apps.active) .search-container,
-body:has(#settings.active) .search-container {
-display: none;
 }
