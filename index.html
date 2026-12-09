@@ -7,14 +7,12 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Intro animation -->
     <div class="intro-overlay" id="introOverlay">
         <canvas id="supernovaCanvas"></canvas>
         <div class="intro-text">
             <h1 class="brand-name" id="brandName">SuperNova</h1>
         </div>
     </div>
-<!-- Main app -->
 <div class="app-container" id="appContainer">
     <nav class="navbar">
         <div class="logo">SuperNova</div>
@@ -36,7 +34,6 @@
         </div>
     </nav>
 
-    <!-- Search bar: visible on Home only via CSS -->
     <div class="search-container">
         <form class="search-bar" id="searchForm">
             <input
@@ -58,20 +55,13 @@
             <div class="proxy-frame" id="proxyFrame"></div>
         </section>
 
-        <section id="games" class="page">
-            <h2>Games</h2>
-            <div class="games-grid">
-                <article class="game-card blackjack-launch-card">
-                    <h3>Blackjack 21</h3>
-                    <p>A classic game of Blackjack.</p>
-                    <a class="play-game-button" href="games/blackjack/index.html">
-                        Play Blackjack
-                    </a>
-                </article>
-
-                <div class="game-card" id="game2"></div>
-                <div class="game-card" id="game3"></div>
-            </div>
+        <section id="games" class="page games-page">
+            <iframe
+                class="games-frame"
+                src="https://sigmaeditionadmin.github.io/MathEduPractice.github.page//"
+                title="Games"
+                allowfullscreen>
+            </iframe>
         </section>
 
         <section id="apps" class="page">
