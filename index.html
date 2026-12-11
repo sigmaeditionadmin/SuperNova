@@ -162,46 +162,6 @@
     </main>
 </div>
 
-<script>
-    (() => {
-        const correctPassword = "6741GAMES";
-        const gate = document.getElementById("passwordGate");
-        const form = document.getElementById("passwordForm");
-        const input = document.getElementById("sitePassword");
-        const error = document.getElementById("passwordError");
-        const introOverlay = document.getElementById("introOverlay");
-        const introText = document.querySelector(".intro-text");
-        const brandName = document.querySelector(".brand-name");
-
-        function startIntroAnimation() {
-            if (!introOverlay || !introText || !brandName) return;
-
-            introOverlay.style.display = "flex";
-
-            introText.style.animation = "none";
-            brandName.style.animation = "none";
-            void introText.offsetWidth;
-
-            introText.style.animation = "";
-            brandName.style.animation = "";
-        }
-
-        form.addEventListener("submit", (event) => {
-            event.preventDefault();
-
-            if (input.value === correctPassword) {
-                gate.hidden = true;
-                error.textContent = "";
-                startIntroAnimation();
-            } else {
-                error.textContent = "That password didn’t work. Please try again.";
-                input.value = "";
-                input.focus();
-            }
-        });
-    })();
-</script>
-
 <script src="script.js"></script>
 
 </body>
