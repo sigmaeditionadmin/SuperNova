@@ -3,16 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SuperNova</title>
+    <title>SuperNova Study</title>
     <link rel="stylesheet" href="style.css">
+<style>
+    #passwordGate {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #050713;
+        color: #fff;
+        text-align: center;
+    }
+
+    #passwordGate[hidden] {
+        display: none;
+    }
+
+    #passwordForm {
+        display: grid;
+        width: min(100%, 480px);
+        gap: 16px;
+    }
+
+    #passwordForm h1 {
+        font-size: clamp(1.7rem, 5vw, 2.5rem);
+    }
+
+    #passwordForm label {
+        color: #c3c4d2;
+    }
+
+    #passwordForm input,
+    #passwordForm button {
+        min-height: 48px;
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        font: inherit;
+    }
+
+    #passwordForm input {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+    }
+
+    #passwordForm button {
+        background: linear-gradient(135deg, #ff6b35, #ff2e63);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    #passwordError {
+        min-height: 1.4em;
+        color: #ff8a80;
+    }
+</style>
+
 </head>
 <body>
-    <div class="intro-overlay" id="introOverlay">
-        <canvas id="supernovaCanvas"></canvas>
-        <div class="intro-text">
-            <h1 class="brand-name" id="brandName">SuperNova</h1>
-        </div>
+    <div id="passwordGate">
+        <form id="passwordForm">
+            <h1>Hello! Welcome To SuperNova Study📑!</h1>
+            <label for="sitePassword">(Enter Your PassWord Here To Acess SuperNova)</label>
+            <input
+                id="sitePassword"
+                type="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+            <button type="submit">Enter</button>
+            <p id="passwordError" aria-live="polite"></p>
+        </form>
     </div>
+<div class="intro-overlay" id="introOverlay">
+    <canvas id="supernovaCanvas"></canvas>
+    <div class="intro-text">
+        <h1 class="brand-name" id="brandName">SuperNova</h1>
+    </div>
+</div>
+
 <div class="app-container" id="appContainer">
     <nav class="navbar">
         <div class="logo">SuperNova</div>
@@ -86,6 +160,35 @@
         </section>
     </main>
 </div>
+
+<script>
+    (() => {
+        const correctPassword = "6741GAMES";
+        const gate = document.getElementById("passwordGate");
+        const form = document.getElementById("passwordForm");
+        const input = document.getElementById("sitePassword");
+        const error = document.getElementById("passwordError");
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            if (input.value === correctPassword) {
+                gate.hidden = true;
+                document.getElementById("appContainer").hidden = false;
+                sessionStorage.setItem("supernovaUnlocked", "true");
+                error.textContent = "";
+            } else {
+                error.textContent = "That password didn’t work. Please try again.";
+                input.value = "";
+                input.focus();
+            }
+        });
+
+        if (sessionStorage.getItem("supernovaUnlocked") === "true") {
+            gate.hidden = true;
+        }
+    })();
+</script>
 
 <script src="script.js"></script>
 
