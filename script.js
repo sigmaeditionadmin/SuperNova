@@ -30,13 +30,12 @@ stars = Array.from({ length: 180 }, () => ({
 function drawStarfield(time) {
 for (const star of stars) {
 const twinkle = 0.82 + Math.sin(time * 0.001 * star.speed + star.phase) * 0.18;
-    ctx.globalAlpha = star.alpha * twinkle;
-    ctx.fillStyle = '#d9e3ff';
-    ctx.beginPath();
-    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-    ctx.fill();
+ctx.globalAlpha = star.alpha * twinkle;
+ctx.fillStyle = '#d9e3ff';
+ctx.beginPath();
+ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+ctx.fill();
 }
-
 ctx.globalAlpha = 1;
 
 }
@@ -154,8 +153,10 @@ if (elapsed < INTRO_BUILD_MS) {
 
     if (drawExplosion(centerX, centerY, explosionElapsed, time)) {
         introFinished = true;
+
         const overlay = document.getElementById('introOverlay');
         if (overlay) overlay.style.display = 'none';
+
         return;
     }
 }
@@ -164,28 +165,77 @@ animationFrame = requestAnimationFrame(animateIntro);
 
 }
 function startIntro() {
-if (!canvas || !ctx) return;
+if (!canvas || !ctx || introFinished) return;
 cancelAnimationFrame(animationFrame);
 resizeCanvas();
 
-setTimeout(() => {
+const introText = document.querySelector('.intro-text');
+const brandName = document.querySelector('.brand-name');
+
+if (introText) {
+    introText.style.animation = 'none';
+    introText.style.opacity = '0';
+}
+
+if (brandName) {
+    brandName.style.animation = 'none';
+}
+
+introStartedAt = performance.now();
+
+animationFrame = requestAnimationFrame((time) => {
+    animateIntro(time);
+});
+
+// Show the title after the rings have built and the explosion begins.
+window.setTimeout(() => {
     if (introFinished) return;
-    introStartedAt = performance.now();
-    requestAnimationFrame(animateIntro);
-}, 500);
+
+    if (introText) {
+        introText.style.animation = 'introTitle 3s ease 0s forwards';
+    }
+
+    if (brandName) {
+        brandName.style.animation = 'brandGradient 5s ease infinite';
+    }
+}, INTRO_BUILD_MS);
 
 }
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', startIntro, { once: true });
-} else {
-startIntro();
-}
-// ===== APP NAVIGATION AND CONTROLS =====
+// ===== PASSWORD GATE =====
 document.addEventListener('DOMContentLoaded', () => {
+const passwordForm = document.getElementById('passwordForm');
+const passwordInput = document.getElementById('sitePassword');
+const passwordError = document.getElementById('passwordError');
+const passwordGate = document.getElementById('passwordGate');
+if (passwordForm && passwordInput && passwordGate) {
+    passwordForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        if (passwordInput.value === '6741GAMES') {
+            passwordGate.hidden = true;
+            if (passwordError) passwordError.textContent = '';
+
+            const introOverlay = document.getElementById('introOverlay');
+            if (introOverlay) introOverlay.style.display = 'flex';
+
+            startIntro();
+        } else {
+            if (passwordError) {
+                passwordError.textContent = 'That password didn’t work. Please try again.';
+            }
+
+            passwordInput.value = '';
+            passwordInput.focus();
+        }
+    });
+}
+
+// ===== APP NAVIGATION AND CONTROLS =====
 const navLinks = document.querySelectorAll('.nav-link');
 const pages = document.querySelectorAll('.page');
+
 navLinks.forEach(link => {
     link.addEventListener('click', event => {
         event.preventDefault();
@@ -216,207 +266,35 @@ if (searchForm && urlInput) {
 }
 
 const themeToggle = document.getElementById('themeToggle');
-
-if (themeToggle) {
-    let isDark = true;
-
-    themeToggle.addEventListener('click', () => {
-        isDark = !isDark;
-
-        if (isDark) {
-            document.body.style.backgroundColor = '#0a0a1a';
-            document.body.style.color = '#fff';
-            themeToggle.textContent = '🌙';
-        } else {
-            document.body.style.backgroundColor = '#f5f5f5';
-            document.body.style.color = '#0a0a1a';
-            themeToggle.textContent = '☀️';
-        }
-    });
-}
-
 const themeSelect = document.getElementById('themeSelect');
 
-if (themeSelect && themeToggle) {
-    themeSelect.addEventListener('change', () => {
-        const useDarkTheme = themeSelect.value === 'dark';
+function applyTheme(useDarkTheme) {
+    document.body.classList.toggle('light-theme', !useDarkTheme);
 
-        document.body.style.backgroundColor = useDarkTheme ? '#0a0a1a' : '#f5f5f5';
-        document.body.style.color = useDarkTheme ? '#fff' : '#0a0a1a';
+    if (themeToggle) {
         themeToggle.textContent = useDarkTheme ? '🌙' : '☀️';
+        themeToggle.setAttribute(
+            'aria-label',
+            useDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+    }
+
+    if (themeSelect) {
+        themeSelect.value = useDarkTheme ? 'dark' : 'light';
+    }
+}
+
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        const currentlyDark = !document.body.classList.contains('light-theme');
+        applyTheme(!currentlyDark);
     });
 }
 
-// ===== BLACKJACK GAME =====
-const blackjackRoot = document.getElementById('blackjackGame');
-
-if (!blackjackRoot) return;
-
-const suits = [
-    { name: 'hearts', symbol: '♥', red: true },
-    { name: 'diamonds', symbol: '♦', red: true },
-    { name: 'clubs', symbol: '♣', red: false },
-    { name: 'spades', symbol: '♠', red: false }
-];
-const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-
-const dealerHandEl = document.getElementById('blackjackDealer');
-const playerHandEl = document.getElementById('blackjackPlayer');
-const dealerScoreEl = document.querySelector('#blackjackDealerScore span');
-const playerScoreEl = document.querySelector('#blackjackPlayerScore span');
-const statusEl = document.getElementById('blackjackStatus');
-const dealButton = document.getElementById('blackjackDeal');
-const hitButton = document.getElementById('blackjackHit');
-const standButton = document.getElementById('blackjackStand');
-
-if (
-    !dealerHandEl || !playerHandEl || !dealerScoreEl || !playerScoreEl ||
-    !statusEl || !dealButton || !hitButton || !standButton
-) {
-    return;
+if (themeSelect) {
+    themeSelect.addEventListener('change', () => {
+        applyTheme(themeSelect.value === 'dark');
+    });
 }
-
-let deck = [];
-let dealerHand = [];
-let playerHand = [];
-let roundOver = true;
-
-function makeDeck() {
-    deck = [];
-
-    for (const suit of suits) {
-        for (const rank of ranks) {
-            deck.push({ rank, suit });
-        }
-    }
-
-    for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-}
-
-function handScore(hand) {
-    let score = 0;
-    let aces = 0;
-
-    for (const card of hand) {
-        if (card.rank === 'A') {
-            score += 11;
-            aces++;
-        } else if (['J', 'Q', 'K'].includes(card.rank)) {
-            score += 10;
-        } else {
-            score += Number(card.rank);
-        }
-    }
-
-    while (score > 21 && aces > 0) {
-        score -= 10;
-        aces--;
-    }
-
-    return score;
-}
-
-function renderHand(hand, element) {
-    element.replaceChildren();
-
-    for (const card of hand) {
-        const cardEl = document.createElement('div');
-        cardEl.className = `blackjack-card${card.suit.red ? ' red-suit' : ''}`;
-
-        const top = document.createElement('span');
-        top.className = 'blackjack-card-corner';
-        top.textContent = card.rank;
-
-        const suit = document.createElement('span');
-        suit.className = 'blackjack-card-suit';
-        suit.textContent = card.suit.symbol;
-
-        const bottom = document.createElement('span');
-        bottom.className = 'blackjack-card-corner bottom';
-        bottom.textContent = card.rank;
-
-        cardEl.append(top, suit, bottom);
-        element.appendChild(cardEl);
-    }
-}
-
-function updateDisplay() {
-    renderHand(dealerHand, dealerHandEl);
-    renderHand(playerHand, playerHandEl);
-    dealerScoreEl.textContent = dealerHand.length ? handScore(dealerHand) : '—';
-    playerScoreEl.textContent = playerHand.length ? handScore(playerHand) : '—';
-}
-
-function endRound(message) {
-    roundOver = true;
-    statusEl.textContent = message;
-    dealButton.disabled = false;
-    hitButton.disabled = true;
-    standButton.disabled = true;
-}
-
-function dealerTurn() {
-    while (handScore(dealerHand) < 17) {
-        dealerHand.push(deck.pop());
-    }
-
-    updateDisplay();
-
-    const playerScore = handScore(playerHand);
-    const dealerScore = handScore(dealerHand);
-
-    if (dealerScore > 21) {
-        endRound('Dealer busts — you win!');
-    } else if (dealerScore > playerScore) {
-        endRound('Dealer wins.');
-    } else if (dealerScore < playerScore) {
-        endRound('You win!');
-    } else {
-        endRound('Push — it’s a tie.');
-    }
-}
-
-function startRound() {
-    makeDeck();
-    dealerHand = [deck.pop()];
-    playerHand = [deck.pop(), deck.pop()];
-    roundOver = false;
-
-    updateDisplay();
-    dealButton.disabled = true;
-    hitButton.disabled = false;
-    standButton.disabled = false;
-
-    if (handScore(playerHand) === 21) {
-        statusEl.textContent = 'Blackjack! Dealer plays.';
-        dealerTurn();
-    } else {
-        statusEl.textContent = 'Hit or stand?';
-    }
-}
-
-dealButton.addEventListener('click', startRound);
-
-hitButton.addEventListener('click', () => {
-    if (roundOver) return;
-
-    playerHand.push(deck.pop());
-    updateDisplay();
-
-    const score = handScore(playerHand);
-
-    if (score > 21) {
-        endRound('Bust — dealer wins.');
-    } else if (score === 21) {
-        statusEl.textContent = '21! Stand or let the dealer play.';
-    }
-});
-
-standButton.addEventListener('click', () => {
-    if (!roundOver) dealerTurn();
-});
 
 });
